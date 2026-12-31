@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="ご本尊" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>テーマ別ご本尊</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      overflow: hidden;
+      background: #000000;
+    }
+
+    .display-day {
+      background: #000000;
+      color: #E5E7EB;
+      --s-border: #262626;
+      --s-border-soft: #1B1B1B;
+      --s-muted: #9CA3AF;
+      --s-dim: #6B7280;
+      --s-surface: #0D0D0D;
+      --s-surface-2: #141414;
+      --s-today-bg: rgba(96, 165, 250, 0.08);
+      --s-today-head: #60A5FA;
+      --s-tag-bg: #141414;
+      --s-tag-border: #333333;
+      --s-hard-bg: #E5E7EB;
+      --s-hard-fg: #0A0A0A;
+      --s-plan-border: #9CA3AF;
+      --s-plan-fg: #F3F4F6;
+      --s-est-border: #F59E0B;
+      --s-est-fg: #FCD34D;
+      --s-est-bg: rgba(245, 158, 11, 0.12);
+      --s-over-bg: rgba(248, 113, 113, 0.09);
+      --s-over-fg: #FCA5A5;
+      --s-ok: #34D399;
+      --s-danger: #F87171;
+      --s-modal: #111111;
+      filter: brightness(1);
+    }
+    .display-night {
+      background: #000000;
+      color: #8E6842;
+      --s-border: #1C140C;
+      --s-border-soft: #140F09;
+      --s-muted: #694C30;
+      --s-dim: #4D3823;
+      --s-surface: #090603;
+      --s-surface-2: #110B06;
+      --s-today-bg: rgba(161, 98, 44, 0.10);
+      --s-today-head: #A1622C;
+      --s-tag-bg: #120C07;
+      --s-tag-border: #291D12;
+      --s-hard-bg: #8E6842;
+      --s-hard-fg: #090603;
+      --s-plan-border: #694C30;
+      --s-plan-fg: #9E744B;
+      --s-est-border: #7A4B22;
+      --s-est-fg: #A1622C;
+      --s-est-bg: rgba(161, 98, 44, 0.10);
+      --s-over-bg: rgba(158, 76, 62, 0.10);
+      --s-over-fg: #9E4C3E;
+      --s-ok: #706B47;
+      --s-danger: #9E4C3E;
+      --s-modal: #0E0A06;
+      filter: brightness(0.75);
+    }
+    .display-eink {
+      background: #EAE8E1;
+      color: #141413;
+      --s-border: #141413;
+      --s-border-soft: #C6C3B9;
+      --s-muted: #40403C;
+      --s-dim: #5A5A54;
+      --s-surface: #F2F0EA;
+      --s-surface-2: #DFDDD4;
+      --s-today-bg: rgba(20, 20, 19, 0.06);
+      --s-today-head: #141413;
+      --s-tag-bg: #EAE8E1;
+      --s-tag-border: #141413;
+      --s-hard-bg: #141413;
+      --s-hard-fg: #EAE8E1;
+      --s-plan-border: #141413;
+      --s-plan-fg: #141413;
+      --s-est-border: #141413;
+      --s-est-fg: #141413;
+      --s-est-bg: #EAE8E1;
+      --s-over-bg: rgba(20, 20, 19, 0.06);
+      --s-over-fg: #141413;
+      --s-ok: #141413;
+      --s-danger: #141413;
+      --s-modal: #F2F0EA;
+      filter: contrast(1.03);
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: max(16px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+      gap: 12px;
+      position: relative;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top bar */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--s-border);
+      padding-bottom: 10px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .back-link {
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .page-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .proto-badge {
+      font-size: 11px;
+      color: var(--s-muted);
+      border: 1px dashed var(--s-tag-border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .icon-btn {
+      background: var(--s-tag-bg);
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:active { opacity: 0.7; }
+    .mode-group {
+      display: inline-flex;
+      border: 1px solid var(--s-tag-border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--s-muted);
+      border: none;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--s-hard-bg);
+      color: var(--s-hard-fg);
+    }
+
+    /* Theme tabs */
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs-row::-webkit-scrollbar { display: none; }
+    .theme-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--s-tag-bg);
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .theme-tab.active {
+      background: var(--s-hard-bg);
+      color: var(--s-hard-fg);
+      border-color: var(--s-hard-bg);
+    }
+    .tab-count {
+      font-size: 12px;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Theme summary + legend */
+    .theme-meta {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .theme-meta-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .theme-head-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .theme-type-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .theme-subtitle {
+      font-size: 13px;
+      color: var(--s-muted);
+    }
+    .theme-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--s-muted);
+    }
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-pill input { accent-color: var(--s-today-head); margin: 0; }
+
+    /* Main scrollable area */
+    main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Matrix table */
+    .matrix-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--s-border);
+      border-radius: 14px;
+      background: var(--s-surface);
+    }
+    table.matrix {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+    table.matrix thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--s-surface-2);
+      border-bottom: 1px solid var(--s-border);
+      border-right: 1px solid var(--s-border-soft);
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--s-muted);
+    }
+    table.matrix thead th.task-col-head {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      width: 320px;
+      text-align: left;
+      padding: 8px 14px;
+    }
+    table.matrix thead th.today-col {
+      color: var(--s-today-head);
+      border-bottom: 2px solid var(--s-today-head);
+      background: var(--s-today-bg);
+    }
+    .col-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    tr.group-row td {
+      background: var(--s-surface-2);
+      border-bottom: 1px solid var(--s-border-soft);
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--s-dim);
+      position: sticky;
+      left: 0;
+    }
+    tr.task-row {
+      cursor: pointer;
+    }
+    tr.task-row:hover td {
+      background: var(--s-surface-2);
+    }
+    tr.task-row.is-done td.task-cell .task-title {
+      text-decoration: line-through;
+      color: var(--s-dim);
+    }
+    table.matrix tbody td {
+      border-bottom: 1px solid var(--s-border-soft);
+      border-right: 1px solid var(--s-border-soft);
+      padding: 10px 4px;
+      vertical-align: middle;
+      text-align: center;
+      height: 54px;
+    }
+    table.matrix tbody td.task-cell {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--s-surface);
+      text-align: left;
+      padding: 8px 14px;
+      border-right: 1px solid var(--s-border);
+    }
+    tr.task-row:hover td.task-cell {
+      background: var(--s-surface-2);
+    }
+    table.matrix tbody td.today-col {
+      background: var(--s-today-bg);
+    }
+    table.matrix tbody td.over-col {
+      background: var(--s-over-bg);
+    }
+    .task-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .task-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.32;
+      min-width: 0;
+    }
+    .place-pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 6px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+
+    /* Cell marks */
+    .mark-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+    }
+    .mark-hard {
+      background: var(--s-hard-bg);
+      color: var(--s-hard-fg);
+    }
+    .mark-plan {
+      border: 1.5px solid var(--s-plan-border);
+      color: var(--s-plan-fg);
+    }
+    .mark-estimate {
+      border: 1.5px dashed var(--s-est-border);
+      background: var(--s-est-bg);
+      color: var(--s-est-fg);
+    }
+    .mark-backlog {
+      color: var(--s-dim);
+      font-weight: 600;
+    }
+    .mark-done {
+      color: var(--s-ok);
+      border: 1px solid var(--s-tag-border);
+      font-weight: 600;
+    }
+
+    /* Checklist card (reusable condition-triggered list) */
+    .checklist-panel {
+      flex: 1;
+      border: 1px solid var(--s-border);
+      border-radius: 16px;
+      background: var(--s-surface);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .checklist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .trigger-pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--s-est-border);
+      background: var(--s-est-bg);
+      color: var(--s-est-fg);
+    }
+    .reset-btn {
+      background: var(--s-tag-bg);
+      color: inherit;
+      border: 1px solid var(--s-tag-border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-surface-2);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 17px;
+      font-weight: 600;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .check-item.checked {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--s-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .check-item.checked .check-box {
+      background: var(--s-hard-bg);
+      color: var(--s-hard-fg);
+      border-color: var(--s-hard-bg);
+    }
+
+    /* Footer */
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--s-dim);
+      border-top: 1px solid var(--s-border);
+      padding-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Detail modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+    .overlay.open { display: flex; }
+    .modal-box {
+      width: min(620px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      border: 1px solid var(--s-border);
+      border-radius: 18px;
+      background: var(--s-modal);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      color: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .detail-block {
+      border: 1px solid var(--s-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--s-surface);
+    }
+    .detail-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--s-dim);
+      margin-bottom: 4px;
+    }
+    .detail-text {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .detail-block.est {
+      border-style: dashed;
+      border-color: var(--s-est-border);
+      background: var(--s-est-bg);
+    }
+    .detail-block.est .detail-label {
+      color: var(--s-est-fg);
+    }
+
+    @media (max-width: 720px) {
+      #app { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) 12px; }
+      table.matrix thead th.task-col-head { width: 210px; }
+      .task-title { font-size: 13px; }
+      .proto-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="display-day">
+    <header>
+      <div class="header-left">
+        <a class="back-link" href="./index.html">← 朝刊</a>
+        <span class="page-title">テーマ別ご本尊</span>
+        <span class="proto-badge">表示のみ</span>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" onclick="loadThemes()">更新</button>
+        <button class="icon-btn" onclick="SignageSync.openSettings()">設定</button>
+        <div class="mode-group" role="group" aria-label="表示モード">
+          <button id="btn-day" class="mode-btn" onclick="selectMode('day')">昼</button>
+          <button id="btn-night" class="mode-btn" onclick="selectMode('night')">夜減光</button>
+          <button id="btn-eink" class="mode-btn" onclick="selectMode('eink')">E-ink</button>
+        </div>
+      </div>
+    </header>
+
+    <nav id="tabs-row" class="tabs-row" aria-label="テーマ切替"></nav>
+
+    <section class="theme-meta">
+      <div class="theme-meta-left">
+        <div class="theme-head-line">
+          <span id="theme-type-pill" class="theme-type-pill">—</span>
+          <span id="theme-axis-pill" class="theme-type-pill">—</span>
+        </div>
+        <div id="theme-subtitle" class="theme-subtitle">読込中…</div>
+      </div>
+      <div class="theme-meta-right" id="matrix-controls">
+        <div class="legend">
+          <span class="mark-chip mark-hard">◆確定</span>
+          <span class="mark-chip mark-plan">●決定</span>
+          <span class="mark-chip mark-estimate">◇目安🔺</span>
+        </div>
+        <label class="chk-pill"><input id="chk-show-done" type="checkbox" onchange="render()" /> 完了済も表示</label>
+      </div>
+    </section>
+
+    <main id="content-area"></main>
+
+    <footer>
+      <span id="foot-sources">ソース: —</span>
+      <span id="foot-note" class="tabular">更新は会話でAIへ</span>
+    </footer>
+
+    <div id="detail-modal" class="overlay" onclick="if(event.target===this) closeDetail()">
+      <div class="modal-box">
+        <div class="modal-head">
+          <div style="min-width:0;">
+            <div id="d-meta" style="font-size:12px; color:var(--s-muted); margin-bottom:6px;"></div>
+            <div id="d-title" style="font-size:20px; font-weight:700; line-height:1.35;"></div>
+          </div>
+          <button class="close-btn" onclick="closeDetail()" aria-label="閉じる">✕</button>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">事実・根拠（正本由来）</div>
+          <div id="d-fact" class="detail-text"></div>
+        </div>
+        <div class="detail-block est" id="d-est-wrap">
+          <div class="detail-label">AI仮置き目安・補足🔺（違えば会話で指示）</div>
+          <div id="d-est" class="detail-text"></div>
+        </div>
+        <div style="font-size:12px; color:var(--s-dim);" id="d-source"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./signage-sync.js"></script>
+  <script>
+    const PREFS_KEY = "personal_signage_prefs_v1";
+    const CHECK_KEY = "personal_signage_checklist_v1";
+
+    const prefs = Object.assign(
+      { mode: "day", autoNight: true },
+      readLS(PREFS_KEY, {})
+    );
+    let checkState = readLS(CHECK_KEY, {});
+    let data = { themes: [] };
+    let activeThemeId = null;
+    let syncMeta = { source: "none", needsSetup: false, error: null };
+
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function writeLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function isNightHour(date = new Date()) {
+      const m = date.getHours() * 60 + date.getMinutes();
+      return m >= 22 * 60 + 30 || m < 7 * 60;
+    }
+
+    function applyMode(next) {
+      const app = document.getElementById("app");
+      app.classList.remove("display-day", "display-night", "display-eink");
+      app.classList.add(`display-${next}`);
+      ["day", "night", "eink"].forEach((k) => {
+        document.getElementById(`btn-${k}`).classList.toggle("active", k === next);
+      });
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.content = next === "eink" ? "#EAE8E1" : "#000000";
+      }
+      prefs.activeRenderMode = next;
+    }
+
+    function selectMode(next) {
+      prefs.mode = next;
+      prefs.autoNight = next !== "eink" ? prefs.autoNight : false;
+      writeLS(PREFS_KEY, prefs);
+      applyMode(next);
+      render();
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function selectTheme(id) {
+      activeThemeId = id;
+      render();
+    }
+
+    function openCount(t) {
+      if (t.kind === "checklist") {
+        const items = t.items || [];
+        const checked = items.filter((it) => checkState[`${t.id}:${it.id}`]).length;
+        return `${checked}/${items.length}`;
+      }
+      return String((t.tasks || []).filter((x) => !x.done).length);
+    }
+
+    function markClass(mark) {
+      if (mark === "hard") return "mark-hard";
+      if (mark === "plan") return "mark-plan";
+      if (mark === "estimate") return "mark-estimate";
+      if (mark === "done") return "mark-done";
+      return "mark-backlog";
+    }
+
+    function toggleCheck(themeId, itemId) {
+      const key = `${themeId}:${itemId}`;
+      checkState[key] = !checkState[key];
+      writeLS(CHECK_KEY, checkState);
+      render();
+    }
+
+    function resetChecklist(themeId) {
+      const prefix = `${themeId}:`;
+      Object.keys(checkState).forEach((k) => {
+        if (k.startsWith(prefix)) delete checkState[k];
+      });
+      writeLS(CHECK_KEY, checkState);
+      render();
+    }
+
+    function openDetail(themeId, taskId) {
+      const theme = (data.themes || []).find((t) => t.id === themeId);
+      if (!theme) return;
+      const task = (theme.tasks || []).find((x) => x.id === taskId);
+      if (!task) return;
+      const placeStr = task.place ? `場所: ${task.place}` : "";
+      document.getElementById("d-meta").textContent = `${theme.icon || ""} ${theme.label} · ${task.group || ""} · ${placeStr}`;
+      document.getElementById("d-title").textContent = task.title;
+      document.getElementById("d-fact").textContent = task.fact || "（記載なし）";
+      const estWrap = document.getElementById("d-est-wrap");
+      if (task.estimate) {
+        estWrap.style.display = "block";
+        document.getElementById("d-est").textContent = task.estimate;
+      } else {
+        estWrap.style.display = "none";
+      }
+      document.getElementById("d-source").textContent = `ソース: ${task.source || "—"}`;
+      document.getElementById("detail-modal").classList.add("open");
+    }
+
+    function closeDetail() {
+      document.getElementById("detail-modal").classList.remove("open");
+    }
+
+    function render() {
+      const themes = data.themes || [];
+      if (!themes.length) {
+        document.getElementById("tabs-row").innerHTML = "";
+        if (syncMeta.needsSetup) {
+          document.getElementById("theme-subtitle").textContent = "GitHub 連携が未設定です";
+          document.getElementById("content-area").innerHTML = `
+            <div class="sync-setup-card">
+              <div class="sync-setup-title">GitHub Private Repo と連携</div>
+              <div class="sync-setup-desc">
+                データリポジトリの <code>themes.json</code> を読み込むため、Fine-grained PAT を設定してください。
+              </div>
+              <button class="sync-btn primary" onclick="SignageSync.openSettings()">GitHub 連携を設定</button>
+            </div>
+          `;
+        } else {
+          document.getElementById("theme-subtitle").textContent = syncMeta.error || "読込中…";
+          document.getElementById("content-area").innerHTML = `<div style="color:var(--s-muted); padding:24px;">データがありません（themes.json 確認）</div>`;
+        }
+        return;
+      }
+      if (!activeThemeId || !themes.some((t) => t.id === activeThemeId)) {
+        activeThemeId = themes[0].id;
+      }
+      const theme = themes.find((t) => t.id === activeThemeId);
+      const isEink = prefs.activeRenderMode === "eink";
+
+      document.getElementById("tabs-row").innerHTML = themes.map((t) => `
+        <button class="theme-tab ${t.id === activeThemeId ? "active" : ""}" onclick="selectTheme('${esc(t.id)}')">
+          <span>${isEink ? "" : esc(t.icon || "") + " "}${esc(t.label)}</span>
+          <span class="tab-count">${esc(openCount(t))}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("theme-type-pill").textContent = theme.typeTag || "テーマ";
+      document.getElementById("theme-subtitle").textContent = theme.subtitle || "";
+      document.getElementById("foot-sources").textContent = `ソース: ${(theme.sources || []).join(" / ")}`;
+      const stamp = data.generatedAt ? data.generatedAt.slice(5, 16).replace("T", " ") : "—";
+      const srcLabel = syncMeta.source === "github" ? "GitHub" : syncMeta.source === "local" ? "LAN" : "キャッシュ";
+      const errSuffix = syncMeta.error ? ` · 同期エラー` : "";
+      document.getElementById("foot-note").textContent = `${srcLabel} · 生成 ${stamp}${errSuffix} · 表示のみ（変更は会話でAIへ）`;
+
+      const area = document.getElementById("content-area");
+      const matrixCtrls = document.getElementById("matrix-controls");
+      const axisPill = document.getElementById("theme-axis-pill");
+
+      if (theme.kind === "checklist") {
+        matrixCtrls.style.display = "none";
+        axisPill.textContent = "再利用パック";
+        const items = theme.items || [];
+        const checkedCount = items.filter((it) => checkState[`${theme.id}:${it.id}`]).length;
+        area.innerHTML = `
+          <div class="checklist-panel">
+            <div class="checklist-top">
+              <span class="trigger-pill">${esc(theme.trigger || "条件発火")}</span>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="tabular" style="font-size:13px; color:var(--s-muted);">確認済 ${checkedCount}/${items.length}</span>
+                <button class="reset-btn" onclick="resetChecklist('${esc(theme.id)}')">全リセット</button>
+              </div>
+            </div>
+            <div class="checklist-grid">
+              ${items.map((it) => {
+                const done = Boolean(checkState[`${theme.id}:${it.id}`]);
+                return `
+                  <button class="check-item ${done ? "checked" : ""}" onclick="toggleCheck('${esc(theme.id)}','${esc(it.id)}')">
+                    <span class="check-box">${done ? "✓" : ""}</span>
+                    <span>${esc(it.label)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <div style="font-size:12px; color:var(--s-dim);">※ チェック状態はこの端末の localStorage のみ（次回使う時は「全リセット」）。カレンダーには混ぜない型。</div>
+          </div>
+        `;
+        return;
+      }
+
+      matrixCtrls.style.display = "flex";
+      axisPill.textContent = theme.axisLabel || "日軸";
+      const showDone = document.getElementById("chk-show-done").checked;
+      const tasks = (theme.tasks || []).filter((x) => showDone || !x.done);
+      const cols = theme.columns || [];
+
+      let lastGroup = null;
+      const rowsHtml = tasks.map((task) => {
+        let head = "";
+        if (task.group && task.group !== lastGroup) {
+          lastGroup = task.group;
+          head = `<tr class="group-row"><td colspan="${cols.length + 1}">${esc(task.group)}</td></tr>`;
+        }
+        const cells = cols.map((col) => {
+          const isOver = col.id === "over";
+          const cls = col.isToday ? "today-col" : isOver ? "over-col" : "";
+          if (task.col !== col.id) return `<td class="${cls}"></td>`;
+          return `<td class="${cls}"><span class="mark-chip ${markClass(task.mark)}">${esc(task.markLabel || "●")}</span></td>`;
+        }).join("");
+        return `
+          ${head}
+          <tr class="task-row ${task.done ? "is-done" : ""}" onclick="openDetail('${esc(theme.id)}','${esc(task.id)}')">
+            <td class="task-cell">
+              <div class="task-inner">
+                <span class="task-title">${esc(task.title)}</span>
+                ${task.place ? `<span class="place-pill">${esc(task.place)}</span>` : ""}
+              </div>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join("");
+
+      const total = (theme.tasks || []).length;
+      const openN = (theme.tasks || []).filter((x) => !x.done).length;
+      axisPill.textContent = `${theme.axisLabel || "日軸"} · 残 ${openN}/${total}`;
+
+      area.innerHTML = `
+        <div class="matrix-wrap">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th class="task-col-head">タスク（タップで根拠・仮置き詳細）</th>
+                ${cols.map((col) => `
+                  <th class="${col.isToday ? "today-col" : ""}">
+                    ${esc(col.label)}
+                    ${col.sub ? `<span class="col-sub">${esc(col.sub)}</span>` : ""}
+                  </th>
+                `).join("")}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function hydrateFromCache() {
+      const cached = SignageSync.getCache("themes");
+      if (cached && cached.data) {
+        data = cached.data;
+        syncMeta.source = "cache";
+        render();
+      }
+    }
+
+    async function loadThemes() {
+      const res = await SignageSync.loadThemes();
+      if (res.data && (res.ok || res.source === "cache")) {
+        data = res.data;
+      }
+      syncMeta = {
+        source: res.source,
+        needsSetup: Boolean(res.needsSetup),
+        error: res.error || null
+      };
+      render();
+    }
+
+    // Init
+    SignageSync.init({
+      onSaved: async () => {
+        await loadThemes();
+      },
+      onCleared: async () => {
+        data = { themes: [] };
+        await loadThemes();
+      }
+    });
+    const initialMode = prefs.autoNight ? (isNightHour() ? "night" : "day") : (prefs.mode || "day");
+    applyMode(initialMode);
+    hydrateFromCache();
+    loadThemes();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadThemes();
+    });
+  </script>
+</body>
+</html>
