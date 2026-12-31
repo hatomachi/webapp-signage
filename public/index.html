@@ -410,7 +410,19 @@
     }
     .drawer-item-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--s-muted); }
     .drawer-item-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-    .drawer-item-note { font-size: 15px; color: var(--s-muted); line-height: 1.45; }
+    .drawer-item-next { font-size: 15px; color: var(--s-action); line-height: 1.4; margin-bottom: 5px; }
+    .drawer-item-note { font-size: 14px; color: var(--s-muted); line-height: 1.45; }
+    .drawer-item.promoted { border-left: 3px solid var(--s-action); }
+    .drawer-item.quiet { opacity: 0.72; }
+    .drawer-section-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--s-dim); margin: 6px 0 2px; }
+    .pick-pill { font-size: 11px; font-weight: 700; padding: 1px 6px; border: 1px solid var(--s-tag-border); border-radius: 5px; color: var(--s-muted); margin-left: 6px; white-space: nowrap; }
+    .pick-pill.promoted { border-color: var(--s-action); color: var(--s-action); }
+    .drawer-details { border: 1px solid var(--s-border); border-radius: 12px; padding: 10px 12px; background: var(--s-tag-bg); }
+    .drawer-details summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--s-muted); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-details summary::-webkit-details-marker { display: none; }
+    .drawer-details summary::after { content: "開く"; font-size: 12px; font-weight: 400; color: var(--s-dim); }
+    .drawer-details[open] summary::after { content: "閉じる"; }
+    .drawer-details-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
     .drawer-foot { padding-top: 12px; border-top: 1px solid var(--s-border); font-size: 13px; color: var(--s-muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     #toast {
@@ -472,7 +484,7 @@
       </button>
       <div class="footer-right">
         <a class="footer-btn" href="./themes.html" style="text-decoration:none; display:inline-flex; align-items:center;">ご本尊</a>
-        <button class="footer-btn" onclick="openDrawer('bench')">裏候補 (<span id="bench-count">0</span>)</button>
+        <button id="bench-btn" class="footer-btn" onclick="openDrawer('bench')">裏・6体</button>
         <button class="footer-btn muted" onclick="openDrawer('logs')">ログ (<span id="log-count">0</span>)</button>
       </div>
     </footer>
@@ -536,7 +548,7 @@
       readLS(PREFS_KEY, {})
     );
     let dismissed = readLS(DISMISSED_KEY, {});
-    let board = { cards: [], bench: [], hardDeadlines: [] };
+    let board = { cards: [], agentPicks: [], bench: [], resolved: [], hardDeadlines: [] };
     let feedbackLog = [];
     let syncMeta = { source: "none", needsSetup: false, error: null, pendingCount: 0 };
     let activeCardId = null;
@@ -697,7 +709,10 @@
       document.getElementById("deadline-summary").textContent = dList.length
         ? `${dList.length}件（直近: ${dList[0].due} ${dList[0].label}）`
         : "なし";
-      document.getElementById("bench-count").textContent = (board.bench || []).length;
+      const picks = Array.isArray(board.agentPicks) ? board.agentPicks : [];
+      document.getElementById("bench-btn").textContent = picks.length
+        ? `裏・${picks.length}体`
+        : `裏候補 (${(board.bench || []).length})`;
       document.getElementById("log-count").textContent = feedbackLog.length;
 
       const fresh = formatFreshness(board.generatedAt);
@@ -883,15 +898,71 @@
         `).join("") || `<div class="drawer-item-note">なし</div>`;
         foot.textContent = "正本を直したら board.json も再生成して消込";
       } else if (type === "bench") {
-        title.textContent = "枠取りベンチ（2番手以降・解決済メモ）";
-        body.innerHTML = (board.bench || []).map((b) => `
-          <div class="drawer-item">
-            <div class="drawer-item-top"><span>${renderMode === "eink" ? "" : esc(b.agentIcon || "") + " "}${esc(b.agentLabel)}</span><span>${esc((b.sourceTags || []).join(", "))}</span></div>
-            <div class="drawer-item-title">${esc(b.headline)}</div>
-            <div class="drawer-item-note">${esc(b.note)}</div>
-          </div>
-        `).join("") || `<div class="drawer-item-note">なし</div>`;
-        foot.textContent = "最大3枠から漏れた根拠あり候補";
+        const picks = Array.isArray(board.agentPicks) ? board.agentPicks : [];
+        const benchItems = Array.isArray(board.bench) ? board.bench : [];
+        const resolvedItems = Array.isArray(board.resolved) ? board.resolved : [];
+        const iconOf = (item) => (renderMode === "eink" ? "" : (item.agentIcon ? esc(item.agentIcon) + " " : ""));
+
+        if (picks.length > 0) {
+          title.textContent = "各エージェントのイチ押し";
+          const picksHtml = picks.map((p) => {
+            const isQuiet = p.status === "quiet";
+            const statusPill = p.promoted
+              ? `<span class="pick-pill promoted">表採用</span>`
+              : isQuiet
+                ? `<span class="pick-pill">静観</span>`
+                : "";
+            const rightMeta = esc(p.badge || (p.sourceTags || []).join(", "));
+            return `
+              <div class="drawer-item ${p.promoted ? "promoted" : ""} ${isQuiet ? "quiet" : ""}">
+                <div class="drawer-item-top">
+                  <span>${iconOf(p)}${esc(p.agentLabel)}${statusPill}</span>
+                  <span class="tabular">${rightMeta}</span>
+                </div>
+                <div class="drawer-item-title">${esc(p.headline)}</div>
+                ${p.nextAction ? `<div class="drawer-item-next">${esc(p.nextAction)}</div>` : ""}
+                ${p.note ? `<div class="drawer-item-note">${esc(p.note)}</div>` : ""}
+              </div>
+            `;
+          }).join("");
+
+          const benchHtml = benchItems.length
+            ? `<div class="drawer-section-label">2番手以降の候補（${benchItems.length}件）</div>` +
+              benchItems.map((b) => `
+                <div class="drawer-item">
+                  <div class="drawer-item-top"><span>${iconOf(b)}${esc(b.agentLabel)}</span><span>${esc((b.sourceTags || []).join(", "))}</span></div>
+                  <div class="drawer-item-title">${esc(b.headline)}</div>
+                  <div class="drawer-item-note">${esc(b.note)}</div>
+                </div>
+              `).join("")
+            : "";
+
+          const resolvedHtml = resolvedItems.length
+            ? `<details class="drawer-details">
+                 <summary>${renderMode === "eink" ? "" : "✅ "}解決済・誤催促回避（${resolvedItems.length}件）</summary>
+                 <div class="drawer-details-list">
+                   ${resolvedItems.map((r) => `
+                     <div class="drawer-item-note">
+                       <strong>${esc(r.headline || r.label || "")}</strong>${r.note ? `<br/>${esc(r.note)}` : ""}
+                     </div>
+                   `).join("")}
+                 </div>
+               </details>`
+            : "";
+
+          body.innerHTML = `<div class="drawer-section-label">各立場からの1手（${picks.length}体）</div>${picksHtml}${benchHtml}${resolvedHtml}`;
+          foot.textContent = "表は最大3枠・裏で各エージェントの立場を確認";
+        } else {
+          title.textContent = "枠取りベンチ（2番手以降・解決済メモ）";
+          body.innerHTML = benchItems.map((b) => `
+            <div class="drawer-item">
+              <div class="drawer-item-top"><span>${iconOf(b)}${esc(b.agentLabel)}</span><span>${esc((b.sourceTags || []).join(", "))}</span></div>
+              <div class="drawer-item-title">${esc(b.headline)}</div>
+              <div class="drawer-item-note">${esc(b.note)}</div>
+            </div>
+          `).join("") || `<div class="drawer-item-note">なし</div>`;
+          foot.textContent = "最大3枠から漏れた根拠あり候補";
+        }
       } else {
         title.textContent = "殺し文句 学習ログ";
         body.innerHTML = feedbackLog.length
@@ -955,7 +1026,7 @@
       },
       onCleared: async () => {
         hasBoardData = false;
-        board = { cards: [], bench: [], hardDeadlines: [] };
+        board = { cards: [], agentPicks: [], bench: [], resolved: [], hardDeadlines: [] };
         await refreshAll(false);
       }
     });
