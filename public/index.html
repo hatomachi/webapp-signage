@@ -424,6 +424,36 @@
     .drawer-details[open] summary::after { content: "閉じる"; }
     .drawer-details-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
     .drawer-foot { padding-top: 12px; border-top: 1px solid var(--s-border); font-size: 13px; color: var(--s-muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .drawer-overview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--s-action);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .drawer-overview-bar span:last-child { font-size: 12px; color: var(--s-muted); white-space: nowrap; }
+    .theme-jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-modal);
+      border-radius: 8px;
+      padding: 4px 10px;
+      max-width: 100%;
+    }
 
     #toast {
       position: fixed;
@@ -483,7 +513,7 @@
         <span id="deadline-summary" class="deadline-summary">—</span>
       </button>
       <div class="footer-right">
-        <a class="footer-btn" href="./themes.html" style="text-decoration:none; display:inline-flex; align-items:center;">ご本尊</a>
+        <a class="footer-btn" href="./themes.html" style="text-decoration:none; display:inline-flex; align-items:center;">テーマ一覧</a>
         <button id="bench-btn" class="footer-btn" onclick="openDrawer('bench')">裏・6体</button>
         <button class="footer-btn muted" onclick="openDrawer('logs')">ログ (<span id="log-count">0</span>)</button>
       </div>
@@ -497,6 +527,7 @@
             <div id="modal-agent" style="font-size:15px; color:var(--s-muted); margin-bottom:8px;"></div>
             <div id="modal-headline" style="font-size:clamp(22px,2.8vw,30px); font-weight:700; line-height:1.3;"></div>
             <div id="modal-next" style="font-size:clamp(16px,1.9vw,20px); color:var(--s-muted); margin-top:10px; line-height:1.45;"></div>
+            <div id="modal-theme-wrap" style="margin-top:8px; display:none;"></div>
           </div>
           <button class="close-btn" onclick="closeModal()" aria-label="閉じる">✕</button>
         </div>
@@ -789,6 +820,15 @@
       document.getElementById("modal-agent").textContent = `${card.agentIcon || ""} ${card.agentLabel} · ${card.hookType || ""} · ${card.badge || ""}`;
       document.getElementById("modal-headline").textContent = card.headline;
       document.getElementById("modal-next").textContent = card.nextAction;
+      const themeWrap = document.getElementById("modal-theme-wrap");
+      if (card.themeId) {
+        const iconStr = (prefs.activeRenderMode === "eink") ? "" : "🎯 ";
+        themeWrap.style.display = "block";
+        themeWrap.innerHTML = `<a class="theme-jump-pill" href="./themes.html?focus=${encodeURIComponent(card.themeId)}">${iconStr}1階テーマ: ${esc(card.themeTitle || card.themeId)} →</a>`;
+      } else {
+        themeWrap.style.display = "none";
+        themeWrap.innerHTML = "";
+      }
       document.getElementById("modal-evidence").innerHTML = (card.evidence || []).map((e) => `<li>${esc(e)}</li>`).join("");
       document.getElementById("action-modal").classList.add("open");
     }
@@ -902,6 +942,15 @@
         const benchItems = Array.isArray(board.bench) ? board.bench : [];
         const resolvedItems = Array.isArray(board.resolved) ? board.resolved : [];
         const iconOf = (item) => (renderMode === "eink" ? "" : (item.agentIcon ? esc(item.agentIcon) + " " : ""));
+        const themeLinkOf = (item) => item.themeId
+          ? `<div><a class="theme-jump-pill" href="./themes.html?focus=${encodeURIComponent(item.themeId)}">${renderMode === "eink" ? "" : "🎯 "}親テーマ: ${esc(item.themeTitle || item.themeId)} →</a></div>`
+          : "";
+        const overviewBarHtml = `
+          <a class="drawer-overview-bar" href="./themes.html">
+            <span>${renderMode === "eink" ? "" : "🎯 "}1階：進行中テーマ一覧（2階建て）</span>
+            <span>一覧を開く →</span>
+          </a>
+        `;
 
         if (picks.length > 0) {
           title.textContent = "各エージェントのイチ押し";
@@ -922,6 +971,7 @@
                 <div class="drawer-item-title">${esc(p.headline)}</div>
                 ${p.nextAction ? `<div class="drawer-item-next">${esc(p.nextAction)}</div>` : ""}
                 ${p.note ? `<div class="drawer-item-note">${esc(p.note)}</div>` : ""}
+                ${themeLinkOf(p)}
               </div>
             `;
           }).join("");
@@ -933,6 +983,7 @@
                   <div class="drawer-item-top"><span>${iconOf(b)}${esc(b.agentLabel)}</span><span>${esc((b.sourceTags || []).join(", "))}</span></div>
                   <div class="drawer-item-title">${esc(b.headline)}</div>
                   <div class="drawer-item-note">${esc(b.note)}</div>
+                  ${themeLinkOf(b)}
                 </div>
               `).join("")
             : "";
@@ -950,7 +1001,7 @@
                </details>`
             : "";
 
-          body.innerHTML = `<div class="drawer-section-label">各立場からの1手（${picks.length}体）</div>${picksHtml}${benchHtml}${resolvedHtml}`;
+          body.innerHTML = `${overviewBarHtml}<div class="drawer-section-label">各立場からの1手（${picks.length}体）</div>${picksHtml}${benchHtml}${resolvedHtml}`;
           foot.textContent = "表は最大3枠・裏で各エージェントの立場を確認";
         } else {
           title.textContent = "枠取りベンチ（2番手以降・解決済メモ）";

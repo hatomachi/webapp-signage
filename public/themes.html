@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>テーマ別ご本尊</title>
+  <title>テーマ一覧・ご本尊</title>
   <style>
     :root {
       --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -543,6 +543,276 @@
       border-color: var(--s-hard-bg);
     }
 
+    /* 1F Overview (2-tier Floor 1) */
+    .overview-panel {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-right: 2px;
+    }
+    .ov-digest {
+      border: 1px dashed var(--s-est-border);
+      background: var(--s-est-bg);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    .ov-digest summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--s-est-fg);
+    }
+    .ov-digest summary::-webkit-details-marker { display: none; }
+    .ov-digest summary::after {
+      content: "開く";
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.8;
+      flex-shrink: 0;
+    }
+    .ov-digest[open] summary::after { content: "畳む"; }
+    .ov-digest-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ov-digest-headline {
+      font-size: 15px;
+      font-weight: 700;
+      color: inherit;
+      line-height: 1.38;
+    }
+    .ov-diff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .ov-diff-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .ov-diff-tag {
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 6px;
+      padding: 1px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ov-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .ov-sec-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--s-muted);
+    }
+    .ov-cap-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .ov-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ov-card {
+      border: 1px solid var(--s-border);
+      background: var(--s-surface);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 180ms ease;
+    }
+    .ov-card.is-focused {
+      border: 2px solid var(--s-today-head);
+      background: var(--s-today-bg);
+    }
+    .ov-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ov-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .ov-agent-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .ov-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .ov-target-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--s-hard-bg);
+      color: var(--s-hard-fg);
+      white-space: nowrap;
+    }
+    .ov-wbs-btn {
+      background: var(--s-tag-bg);
+      color: var(--s-plan-fg);
+      border: 1px solid var(--s-plan-border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ov-wbs-btn:active { opacity: 0.72; }
+    .ov-tier-note {
+      font-size: 11px;
+      color: var(--s-dim);
+      border: 1px solid var(--s-border);
+      border-radius: 7px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+    .ov-stance {
+      font-size: 13px;
+      color: var(--s-est-fg);
+      border-left: 2px solid var(--s-est-border);
+      padding-left: 10px;
+      line-height: 1.45;
+    }
+    .ov-status {
+      font-size: 13px;
+      color: var(--s-muted);
+      line-height: 1.48;
+    }
+    .ov-next-box {
+      border: 1px solid var(--s-border);
+      background: var(--s-surface-2);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ov-next-main {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--s-plan-fg);
+      line-height: 1.4;
+    }
+    .ov-followups {
+      font-size: 12px;
+      color: var(--s-muted);
+      line-height: 1.4;
+      padding-left: 10px;
+    }
+    .ov-exit-rule {
+      font-size: 11px;
+      color: var(--s-dim);
+      line-height: 1.35;
+    }
+    .ov-parked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ov-parked-row {
+      border: 1px solid var(--s-border-soft);
+      background: var(--s-surface);
+      border-radius: 11px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0.84;
+    }
+    .ov-parked-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ov-parked-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .ov-parked-meta {
+      font-size: 12px;
+      color: var(--s-muted);
+      line-height: 1.4;
+    }
+    .ov-grad-details {
+      border: 1px solid var(--s-border-soft);
+      background: var(--s-surface);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+    }
+    .ov-grad-details summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--s-dim);
+    }
+    .ov-grad-details summary::-webkit-details-marker { display: none; }
+    .ov-grad-details summary::after { content: "開く"; font-weight: 500; }
+    .ov-grad-details[open] summary::after { content: "閉じる"; }
+    .ov-grad-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--s-muted);
+    }
+
     /* Footer */
     footer {
       display: flex;
@@ -636,7 +906,7 @@
     <header>
       <div class="header-left">
         <a class="back-link" href="./index.html">← 朝刊</a>
-        <span class="page-title">テーマ別ご本尊</span>
+        <span class="page-title">テーマ一覧・ご本尊</span>
         <span class="proto-badge">表示のみ</span>
       </div>
       <div class="header-right">
@@ -703,14 +973,19 @@
   <script>
     const PREFS_KEY = "personal_signage_prefs_v1";
     const CHECK_KEY = "personal_signage_checklist_v1";
+    const DIGEST_OPEN_KEY = "personal_signage_digest_open_v1";
 
     const prefs = Object.assign(
       { mode: "day", autoNight: true },
       readLS(PREFS_KEY, {})
     );
     let checkState = readLS(CHECK_KEY, {});
+    let digestOpen = readLS(DIGEST_OPEN_KEY, true);
     let data = { themes: [] };
     let activeThemeId = null;
+    let focusedCardId = null;
+    let pendingScrollCardId = null;
+    let urlRoutingApplied = false;
     let syncMeta = { source: "none", needsSetup: false, error: null };
 
     function readLS(key, fallback) {
@@ -763,10 +1038,36 @@
 
     function selectTheme(id) {
       activeThemeId = id;
+      focusedCardId = null;
       render();
     }
 
+    function applyUrlRoutingOnce() {
+      if (urlRoutingApplied || !(data.themes || []).length) return;
+      urlRoutingApplied = true;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get("tab");
+        const focus = params.get("focus");
+        if (tab && (data.themes || []).some((t) => t.id === tab)) {
+          activeThemeId = tab;
+        } else if (focus) {
+          const ov = (data.themes || []).find((t) => t.kind === "overview");
+          if (ov) {
+            activeThemeId = ov.id;
+            focusedCardId = focus;
+            pendingScrollCardId = focus;
+          }
+        }
+      } catch {}
+    }
+
     function openCount(t) {
+      if (t.kind === "overview") {
+        const act = (t.activeThemes || []).length;
+        const cap = t.capacityTarget || 6;
+        return `${act}/${cap}`;
+      }
       if (t.kind === "checklist") {
         const items = t.items || [];
         const checked = items.filter((it) => checkState[`${t.id}:${it.id}`]).length;
@@ -844,6 +1145,7 @@
         }
         return;
       }
+      applyUrlRoutingOnce();
       if (!activeThemeId || !themes.some((t) => t.id === activeThemeId)) {
         activeThemeId = themes[0].id;
       }
@@ -868,6 +1170,127 @@
       const area = document.getElementById("content-area");
       const matrixCtrls = document.getElementById("matrix-controls");
       const axisPill = document.getElementById("theme-axis-pill");
+
+      if (theme.kind === "overview") {
+        matrixCtrls.style.display = "none";
+        const activeList = theme.activeThemes || [];
+        const parkedList = theme.parkedThemes || [];
+        const gradList = theme.graduatedThemes || [];
+        const cap = theme.capacityTarget || 6;
+        axisPill.textContent = `稼働 ${activeList.length}/${cap}本目安 · 備忘 ${parkedList.length}件`;
+
+        const digest = theme.weeklyDigest;
+        const digestHtml = digest ? `
+          <details class="ov-digest" ${digestOpen ? "open" : ""} ontoggle="digestOpen=this.open; writeLS(DIGEST_OPEN_KEY, digestOpen);">
+            <summary>
+              <span>${isEink ? "" : "📋 "}${esc(digest.title || "週次30秒読み合わせ")} <span style="font-weight:500; opacity:0.85;">（${esc(digest.badge || "D-2 見本")}）</span></span>
+            </summary>
+            <div class="ov-digest-body">
+              <div class="ov-digest-headline">${esc(digest.headline || "")}</div>
+              <div class="ov-diff-list">
+                ${(digest.diffs || []).map((d) => `
+                  <div class="ov-diff-row">
+                    <span class="ov-diff-tag">${esc(d.tag || "")}</span>
+                    <span>${esc(d.text || "")}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </details>
+        ` : "";
+
+        const activeHtml = activeList.map((it) => {
+          const wbsTarget = it.wbsThemeId ? themes.find((t) => t.id === it.wbsThemeId) : null;
+          const wbsCount = wbsTarget ? openCount(wbsTarget) : null;
+          const rightBtn = wbsTarget
+            ? `<button class="ov-wbs-btn" onclick="selectTheme('${esc(wbsTarget.id)}')">${isEink ? "" : "📊 "}2階WBS (残${esc(wbsCount)}) →</button>`
+            : `<span class="ov-tier-note">1階完結</span>`;
+          const followStr = (it.followUps || []).length
+            ? `<div class="ov-followups">↳ 控え：${(it.followUps || []).map((f) => esc(f)).join(" → ")}</div>`
+            : "";
+          const exitStr = it.exitRule
+            ? `<div class="ov-exit-rule">${isEink ? "卒業条件: " : "🎓 卒業条件："}${esc(it.exitRule)}</div>`
+            : "";
+          const iconPrefix = isEink ? "" : (it.agentIcon ? esc(it.agentIcon) + " " : "");
+          const isFocused = focusedCardId === it.id;
+          return `
+            <article id="ov-card-${esc(it.id)}" class="ov-card ${isFocused ? "is-focused" : ""}">
+              <div class="ov-card-top">
+                <div class="ov-title-wrap">
+                  <span class="ov-agent-pill">${iconPrefix}${esc(it.agentLabel || "")}</span>
+                  <span class="ov-title">${esc(it.title)}</span>
+                  ${it.targetBadge ? `<span class="ov-target-badge tabular">${esc(it.targetBadge)}</span>` : ""}
+                </div>
+                ${rightBtn}
+              </div>
+              ${it.stance ? `<div class="ov-stance">${isEink ? "申し送り: " : "💬 "}${esc(it.stance)}</div>` : ""}
+              ${it.status ? `<div class="ov-status">${isEink ? "現在地: " : "📍 "}${esc(it.status)}</div>` : ""}
+              <div class="ov-next-box">
+                <div class="ov-next-main">▶ 今やる1手：${esc(it.nextAction || "")}</div>
+                ${followStr}
+              </div>
+              ${exitStr}
+            </article>
+          `;
+        }).join("");
+
+        const parkedHtml = parkedList.length ? `
+          <div class="ov-sec-head">
+            <span class="ov-sec-title">${isEink ? "" : "💤 "}備忘・寝かせ棚（${parkedList.length}件 · 普段は朝刊で催促しない）</span>
+          </div>
+          <div class="ov-parked-list">
+            ${parkedList.map((p) => {
+              const pIcon = isEink ? "" : (p.agentIcon ? esc(p.agentIcon) + " " : "");
+              return `
+                <div id="ov-card-${esc(p.id)}" class="ov-parked-row">
+                  <div class="ov-parked-top">
+                    <span class="ov-parked-title">${pIcon}${esc(p.title)}</span>
+                    <span class="ov-agent-pill">${esc(p.agentLabel || "備忘")}</span>
+                  </div>
+                  <div class="ov-parked-meta">${isEink ? "申し送り: " : "💬 "}${esc(p.stance || "")} ｜ ▶ ${esc(p.nextAction || "")}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
+        const gradHtml = gradList.length ? `
+          <details class="ov-grad-details">
+            <summary>
+              <span>${isEink ? "" : "🎓 "}卒業→定常監視へ移行したテーマ（${gradList.length}件 · D-4見本：開通後にここから抜けるので溢れない）</span>
+            </summary>
+            <div class="ov-grad-list">
+              ${gradList.map((g) => `
+                <div><strong>${isEink ? "" : esc(g.agentIcon || "") + " "}${esc(g.title)}</strong>（${esc(g.graduatedAt || "卒業")}）— ${esc(g.handedOffTo || "")}</div>
+              `).join("")}
+            </div>
+          </details>
+        ` : "";
+
+        area.innerHTML = `
+          <div class="overview-panel">
+            ${digestHtml}
+            <div class="ov-sec-head">
+              <span class="ov-sec-title">${isEink ? "" : "🟢 "}いま動かしているテーマ</span>
+              <span class="ov-cap-pill tabular">D-4 定数目安: ${activeList.length} / ${cap}本（開通・完了で卒業）</span>
+            </div>
+            <div class="ov-list">${activeHtml}</div>
+            ${parkedHtml}
+            ${gradHtml}
+          </div>
+        `;
+
+        if (pendingScrollCardId) {
+          const targetEl = document.getElementById(`ov-card-${pendingScrollCardId}`);
+          pendingScrollCardId = null;
+          if (targetEl) {
+            requestAnimationFrame(() => {
+              targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+          }
+        }
+        return;
+      }
 
       if (theme.kind === "checklist") {
         matrixCtrls.style.display = "none";

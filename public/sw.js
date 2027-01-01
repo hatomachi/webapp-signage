@@ -1,4 +1,4 @@
-const CACHE_NAME = "webapp-signage-shell-v2";
+const CACHE_NAME = "webapp-signage-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
