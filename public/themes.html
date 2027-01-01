@@ -812,6 +812,85 @@
       font-size: 12px;
       color: var(--s-muted);
     }
+    .ov-backlog-details {
+      border: 1px solid var(--s-border);
+      background: var(--s-surface);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+    .ov-backlog-details summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--s-muted);
+    }
+    .ov-backlog-details summary::-webkit-details-marker { display: none; }
+    .ov-backlog-details summary::after { content: "開く"; font-size: 11px; font-weight: 500; color: var(--s-dim); flex-shrink: 0; }
+    .ov-backlog-details[open] summary::after { content: "閉じる"; }
+    .ov-backlog-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ov-backlog-note {
+      font-size: 11px;
+      color: var(--s-dim);
+      line-height: 1.4;
+    }
+    .ov-backlog-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--s-dim);
+      margin-bottom: 5px;
+      border-bottom: 1px solid var(--s-border-soft);
+      padding-bottom: 3px;
+    }
+    .ov-backlog-rows {
+      display: flex;
+      flex-direction: column;
+    }
+    .ov-backlog-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.1fr) auto minmax(160px, 1.4fr) auto;
+      align-items: baseline;
+      gap: 6px 10px;
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--s-border-soft);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .ov-backlog-row:last-child { border-bottom: none; }
+    .ov-bl-title { font-weight: 600; color: inherit; min-width: 0; }
+    .ov-bl-state {
+      font-size: 10px;
+      color: var(--s-muted);
+      border: 1px solid var(--s-tag-border);
+      background: var(--s-tag-bg);
+      border-radius: 5px;
+      padding: 1px 5px;
+      white-space: nowrap;
+    }
+    .ov-bl-next { color: var(--s-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ov-bl-date { font-size: 10px; color: var(--s-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    @media (max-width: 720px) {
+      .ov-backlog-row {
+        grid-template-columns: 1fr auto;
+      }
+      .ov-bl-next {
+        grid-column: 1 / -1;
+        white-space: normal;
+        font-size: 11px;
+        padding-left: 16px;
+      }
+      .ov-bl-date { display: none; }
+    }
 
     /* Footer */
     footer {
@@ -1065,8 +1144,7 @@
     function openCount(t) {
       if (t.kind === "overview") {
         const act = (t.activeThemes || []).length;
-        const cap = t.capacityTarget || 6;
-        return `${act}/${cap}`;
+        return `注力${act}`;
       }
       if (t.kind === "checklist") {
         const items = t.items || [];
@@ -1176,8 +1254,9 @@
         const activeList = theme.activeThemes || [];
         const parkedList = theme.parkedThemes || [];
         const gradList = theme.graduatedThemes || [];
-        const cap = theme.capacityTarget || 6;
-        axisPill.textContent = `稼働 ${activeList.length}/${cap}本目安 · 備忘 ${parkedList.length}件`;
+        const backlogGroups = theme.backlogGroups || [];
+        const backlogCount = backlogGroups.reduce((sum, g) => sum + ((g.items || []).length), 0);
+        axisPill.textContent = `いま注力 ${activeList.length} · 備忘 ${parkedList.length} · 待機 ${backlogCount}`;
 
         const digest = theme.weeklyDigest;
         const digestHtml = digest ? `
@@ -1254,10 +1333,36 @@
           </div>
         ` : "";
 
+        const backlogHtml = backlogGroups.length ? `
+          <details class="ov-backlog-details">
+            <summary>
+              <span>${isEink ? "" : "📦 "}まだ終わっていない他の全テーマ（${backlogCount}件 · 漏れなし確認＆拾い上げ用）</span>
+            </summary>
+            <div class="ov-backlog-body">
+              ${theme.backlogNote ? `<div class="ov-backlog-note">※ ${esc(theme.backlogNote)}</div>` : ""}
+              ${backlogGroups.map((g) => `
+                <div>
+                  <div class="ov-backlog-group-title">${esc(g.group || "")}（${(g.items || []).length}）</div>
+                  <div class="ov-backlog-rows">
+                    ${(g.items || []).map((it) => `
+                      <div class="ov-backlog-row">
+                        <span class="ov-bl-title">${isEink ? "" : esc(it.icon || "") + " "}${esc(it.title || "")}</span>
+                        <span class="ov-bl-state">${esc(it.state || "")}</span>
+                        <span class="ov-bl-next" title="${esc(it.next || "")}">▶ ${esc(it.next || "")}</span>
+                        <span class="ov-bl-date">${esc(it.updated || "")}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </details>
+        ` : "";
+
         const gradHtml = gradList.length ? `
           <details class="ov-grad-details">
             <summary>
-              <span>${isEink ? "" : "🎓 "}卒業→定常監視へ移行したテーマ（${gradList.length}件 · D-4見本：開通後にここから抜けるので溢れない）</span>
+              <span>${isEink ? "" : "🎓 "}卒業・統合済→定常監視へ移行したテーマ（${gradList.length}件）</span>
             </summary>
             <div class="ov-grad-list">
               ${gradList.map((g) => `
@@ -1271,11 +1376,12 @@
           <div class="overview-panel">
             ${digestHtml}
             <div class="ov-sec-head">
-              <span class="ov-sec-title">${isEink ? "" : "🟢 "}いま動かしているテーマ</span>
-              <span class="ov-cap-pill tabular">D-4 定数目安: ${activeList.length} / ${cap}本（開通・完了で卒業）</span>
+              <span class="ov-sec-title">${isEink ? "" : "🟢 "}いま動かしているテーマ（注力 ${activeList.length}本）</span>
+              <span class="ov-cap-pill">絞って読む棚（残りは下の備忘・待機棚に全件収納）</span>
             </div>
             <div class="ov-list">${activeHtml}</div>
             ${parkedHtml}
+            ${backlogHtml}
             ${gradHtml}
           </div>
         `;
